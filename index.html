@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Монгол Аялал — Байгалийн Дурсгалт Газрууд</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-grad: linear-gradient(135deg, #0f766e 0%, #0d9488 50%, #14b8a6 100%);
+      --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --hover-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif !important;
+      background-color: #f4f7f6 !important;
+      color: #1e293b;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Шилэн эффекттэй Navbar */
+    .custom-navbar {
+      background: rgba(15, 23, 42, 0.92) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .navbar-item {
+      border-radius: 8px;
+      margin: 4px 2px;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+    .navbar-item.is-active-tab {
+      background: rgba(20, 184, 166, 0.2) !important;
+      color: #5eead4 !important;
+      font-weight: 600;
+    }
+
+    /* Гоёмсог Hero Banner */
+    .custom-hero {
+      background: var(--primary-grad) !important;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 30px rgba(13, 148, 136, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .custom-hero::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Тусдаа газрын зургийн баннер */
+    .map-banner-box {
+      background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%) !important;
+      color: white;
+      border-radius: 16px !important;
+      box-shadow: var(--card-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* main.js доторх хайрцаг болон хүснэгтүүд */
+    #app .box {
+      border-radius: 16px !important;
+      box-shadow: var(--card-shadow) !important;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    #app .box:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--hover-shadow) !important;
+    }
+
+    #app .table {
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #app .table thead th {
+      background-color: #0f766e !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 14px 16px;
+      border: none;
+    }
+    #app .table tbody tr {
+      transition: background-color 0.15s ease;
+    }
+    #app .table tbody td {
+      vertical-align: middle !important;
+      padding: 14px 16px;
+    }
+
+    /* Товчнууд болон Input-үүд */
+    .button {
+      border-radius: 10px !important;
+      font-weight: 600 !important;
+      transition: all 0.2s ease !important;
+    }
+    .button:hover {
+      transform: translateY(-1px);
+    }
+    .input, .select select, .textarea {
+      border-radius: 10px !important;
+      box-shadow: none !important;
+      border: 1.5px solid #cbd5e1 !important;
+      transition: border-color 0.2s ease;
+    }
+    .input:focus, .select select:focus, .textarea:focus {
+      border-color: #0d9488 !important;
+    }
+
+    /* Modal цонх */
+    .modal-card {
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 🌙 ШӨНИЙН ГОРИМ (DARK MODE) */
+    body.dark-mode {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode #app .box,
+    body.dark-mode .table,
+    body.dark-mode .modal-card-body,
+    body.dark-mode .modal-card-foot {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .title,
+    body.dark-mode .subtitle,
+    body.dark-mode .label,
+    body.dark-mode strong,
+    body.dark-mode td {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .input,
+    body.dark-mode .select select,
+    body.dark-mode .textarea {
+      background-color: #0f172a !important;
+      color: #fff !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .table tbody tr:hover {
+      background-color: #273549 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. NAVIGATION BAR -->
+  <nav class="navbar is-dark custom-navbar" role="navigation">
+    <div class="container">
+      <div class="navbar-brand">
+        <a class="navbar-item has-text-weight-bold is-size-5 has-text-white" href="index.html">
+          🏔️ Монгол Аялал
+        </a>
+        <a role="button" class="navbar-burger" data-target="mainNavbar">
+          <span></span><span></span><span></span>
+        </a>
+      </div>
+      <div id="mainNavbar" class="navbar-menu">
+        <div class="navbar-start">
+          <a href="index.html" class="navbar-item is-active-tab">📍 Газрууд</a>
+          <a href="budget.html" target="_blank" class="navbar-item">💰 Зардал ↗</a>
+          <a href="checklist.html" target="_blank" class="navbar-item">🎒 Бэлтгэл ↗</a>
+          <a href="guide.html" target="_blank" class="navbar-item">🧭 Зөвлөгөө ↗</a>
+        </div>
+        <div class="navbar-end">
+          <div class="navbar-item">
+            <input id="nav-search-input" class="input is-small is-rounded" type="text" placeholder="🔍 Газар хайх..." style="background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2) !important;">
+          </div>
+          <div class="navbar-item">
+            <div class="buttons">
+              <button id="dark-mode-toggle" class="button is-small is-light" title="Шөнийн горим">🌙</button>
+              <button class="button is-warning is-small" onclick="document.getElementById('open-add-btn').click()">+ Газар нэмэх</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 2. HERO BANNER -->
+  <section class="hero is-primary custom-hero">
+    <div class="hero-body py-6">
+      <div class="container is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap" style="gap: 1rem;">
+        <div>
+          <span class="tag is-warning is-light is-rounded has-text-weight-bold mb-3">✨ АЯЛАЛ ТӨЛӨВЛӨГЧ ПЛАТФОРМ</span>
+          <h1 class="title is-2 has-text-weight-bold">Монголын Байгалийн Дурсгалт Газрууд</h1>
+          <p class="subtitle is-5 mt-2 has-text-white-ter">Үзэсгэлэнт газруудыг судлах, шинээр бүртгэх болон аяллын маршрутаа ухаалгаар төлөвлөх</p>
+        </div>
+        <button id="open-add-btn" class="button is-warning is-medium shadow">
+          + Шинэ газар нэмэх
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ТУСДАА ГАЗРЫН ЗУРГИЙН БАННЕР КАРТ -->
+  <section class="container mt-5">
+    <div class="box map-banner-box is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap">
+      <div class="is-flex is-align-items-center" style="gap: 15px;">
+        <span class="is-size-2">🗺️</span>
+        <div>
+          <h3 class="title is-5 has-text-white mb-1">Монгол орны интерактив газрын зураг</h3>
+          <p class="is-size-7 has-text-grey-light">Бүх дурсгалт газруудын бодит байршил болон зайг газрын зураг дээрээс харах</p>
+        </div>
+      </div>
+      <a href="map.html" target="_blank" class="button is-primary is-rounded has-text-weight-bold mt-2-mobile">
+        Газрын зураг нээх ↗
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. ҮНДСЭН SPA ХЭСЭГ (main.js ажиллах хэсэг) -->
+  <main id="app" class="container my-6"></main>
+
+  <!-- 5. MODALS -->
+  <div id="detail-modal" class="modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head" style="background: var(--primary-grad);">
+        <p id="modal-title" class="modal-card-title has-text-white has-text-weight-bold"></p>
+        <button id="modal-close" class="delete"></button>
+      </header>
+      <section id="modal-body" class="modal-card-body"></section>
+      <footer class="modal-card-foot is-justify-content-flex-end">
+        <button id="modal-ok" class="button is-primary">Хаах</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="add-modal" class="modal">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head has-background-dark">
+        <p class="modal-card-title has-text-white has-text-weight-bold">✨ Шинэ газар бүртгэх</p>
+        <button id="add-modal-close" class="delete"></button>
+      </header>
+      <section class="modal-card-body">
+        <form id="add-place-form">
+          <div class="field"><label class="label">Газрын нэр *</label><input id="new-name" class="input" type="text" required placeholder="Жишээ: Отгонтэнгэр уул"></div>
+          <div class="columns">
+            <div class="column"><label class="label">Аймаг *</label><input id="new-province" class="input" type="text" required placeholder="Завхан аймаг"></div>
+            <div class="column">
+              <label class="label">Ангилал</label>
+              <div class="select is-fullwidth">
+                <select id="new-category">
+                  <option value="Нуур, усан сан">Нуур, усан сан</option>
+                  <option value="Уул, хад асга">Уул, хад асга</option>
+                  <option value="Говь, цөл">Говь, цөл</option>
+                  <option value="Мөнх цаст уул">Мөнх цаст уул</option>
+                  <option value="Галт уул, нуур">Галт уул, нуур</option>
+                  <option value="Тал хээр, ан амьтан">Тал хээр, ан амьтан</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="columns">
+            <div class="column"><label class="label">УБ-аас зай (км) *</label><input id="new-distance" class="input" type="number" required min="1" value="1050"></div>
+            <div class="column"><label class="label">Өндөр (м) *</label><input id="new-elevation" class="input" type="number" required min="100" value="4008"></div>
+            <div class="column"><label class="label">Аялах хоног *</label><input id="new-days" class="input" type="number" required min="1" max="15" value="3"></div>
+          </div>
+          <div class="field"><label class="label">Товч тайлбар *</label><textarea id="new-desc" class="textarea" rows="2" required placeholder="Байгалийн онцлог..."></textarea></div>
+          <button type="submit" class="button is-primary is-fullwidth is-medium mt-3">Хадгалах</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- 6. SCRIPTS -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('.navbar-burger')?.addEventListener('click', (e) => {
+        e.currentTarget.classList.toggle('is-active');
+        document.getElementById('mainNavbar').classList.toggle('is-active');
+      });
+
+      const darkBtn = document.getElementById('dark-mode-toggle');
+      if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        darkBtn.textContent = '☀️';
+      }
+      darkBtn?.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        darkBtn.textContent = isDark ? '☀️' : '🌙';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      });
+
+      document.getElementById('nav-search-input')?.addEventListener('input', (e) => {
+        const appSearch = document.querySelector('#app input[type="text"], #app input[type="search"]');
+        if (appSearch) {
+          appSearch.value = e.target.value;
+          appSearch.dispatchEvent(new Event('input'));
+        }
+      });
+    });
+  </script>
+  <script type="module" src="./data/js/main.js"></script>
+</body>
+</html>

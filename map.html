@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Газрын зураг — Монгол Аялал</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <style>
+    body { font-family: 'Inter', sans-serif !important; background-color: #f4f7f6 !important; min-height: 100vh; }
+    .custom-navbar { background: rgba(15, 23, 42, 0.92) !important; backdrop-filter: blur(12px); }
+    .navbar-item { border-radius: 8px; margin: 4px 2px; font-weight: 500; }
+    .navbar-item.is-active-tab { background: rgba(20, 184, 166, 0.2) !important; color: #5eead4 !important; font-weight: 600; }
+    
+    #mongolia-map { 
+      height: 550px !important; 
+      width: 100% !important; 
+      border-radius: 16px; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+      background-color: #cbd5e1;
+      z-index: 1; 
+    }
+    #mongolia-map img {
+      max-width: none !important;
+      max-height: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar is-dark custom-navbar" role="navigation">
+    <div class="container">
+      <div class="navbar-brand"><a class="navbar-item has-text-weight-bold is-size-5" href="index.html">🏔️ Монгол Аялал</a></div>
+      <div class="navbar-menu is-active">
+        <div class="navbar-start">
+          <a href="index.html" target="_blank" class="navbar-item">📍 Газрууд ↗</a>
+          <a href="map.html" class="navbar-item is-active-tab">🗺️ Газрын зураг</a>
+          <a href="budget.html" target="_blank" class="navbar-item">💰 Зардал ↗</a>
+          <a href="checklist.html" target="_blank" class="navbar-item">🎒 Бэлтгэл ↗</a>
+          <a href="guide.html" target="_blank" class="navbar-item">🧭 Зөвлөгөө ↗</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="container my-5">
+    <div class="box p-5" style="border-radius: 20px;">
+      <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-4" style="gap: 12px;">
+        <div>
+          <h1 class="title is-3">🗺️ Монголын байгалийн газруудын байршил</h1>
+          <p class="subtitle is-6 has-text-grey mt-1">Газрын зураг дээрх цэнхэр тэмдэглэгээн дээр дарж дэлгэрэнгүй мэдээлэл харна уу.</p>
+        </div>
+        <div class="buttons">
+          <button id="layer-street" class="button is-small is-primary">🗺️ Энгийн зураг</button>
+          <button id="layer-sat" class="button is-small is-info is-light">🛰️ Сансрын зураг</button>
+        </div>
+      </div>
+      
+      <div id="mongolia-map"></div>
+    </div>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      const map = L.map('mongolia-map').setView([46.8625, 103.8467], 5);
+
+      // 1. Үнэгүй, API түлхүүргүй OpenStreetMap давхарга
+      const streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap'
+      });
+
+      // 2. Үнэгүй, API түлхүүргүй Esri Сансрын зураг
+      const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: '&copy; Esri'
+      });
+
+      streetLayer.addTo(map);
+
+      document.getElementById('layer-street').onclick = function() {
+        map.removeLayer(satelliteLayer);
+        streetLayer.addTo(map);
+        this.classList.remove('is-light');
+        document.getElementById('layer-sat').classList.add('is-light');
+      };
+
+      document.getElementById('layer-sat').onclick = function() {
+        map.removeLayer(streetLayer);
+        satelliteLayer.addTo(map);
+        this.classList.remove('is-light');
+        document.getElementById('layer-street').classList.add('is-light');
+      };
+
+      const places = [
+        { name: "Хөвсгөл нуур", lat: 51.0972, lng: 100.4614, info: "Хөвсгөл аймаг • УБ-аас 780 км • 4 хоног" },
+        { name: "Горхи-Тэрэлж", lat: 47.9892, lng: 107.4608, info: "Төв аймаг • УБ-аас 65 км • 1 хоног" },
+        { name: "Говь Гурвансайхан", lat: 43.6114, lng: 103.8169, info: "Өмнөговь аймаг • УБ-аас 615 км • 3 хоног" },
+        { name: "Алтай Таван Богд", lat: 49.1461, lng: 87.8194, info: "Баян-Өлгий аймаг • УБ-аас 1680 км • 5 хоног" },
+        { name: "Хорго-Тэрхийн цагаан нуур", lat: 48.1636, lng: 99.7131, info: "Архангай аймаг • УБ-аас 630 км • 3 хоног" },
+        { name: "Хустайн нуруу", lat: 47.7056, lng: 105.8753, info: "Төв аймаг • УБ-аас 95 км • 1 хоног" }
+      ];
+
+      places.forEach(p => {
+        L.marker([p.lat, p.lng])
+          .addTo(map)
+          .bindPopup(`<b>🏔️ ${p.name}</b><br>${p.info}`);
+      });
+
+      setTimeout(() => { map.invalidateSize(); }, 400);
+    });
+  </script>
+</body>
+</html>
